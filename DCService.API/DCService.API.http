@@ -1,0 +1,6 @@
+@DCService.API_HostAddress = http://localhost:5167
+
+GET {{DCService.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

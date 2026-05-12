@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/DCUserService/">
+    <Project Path="DCService.API/DCService.API.csproj" />
+    <Project Path="DCService.Application/DCService.Application.csproj" />
+    <Project Path="DCService.Domain/DCService.Domain.csproj" />
+    <Project Path="DCService.Infrastructure/DCService.Infrastructure.csproj" />
+    <Project Path="DCService.Test/DCService.Test.csproj" />
+  </Folder>
+</Solution>
