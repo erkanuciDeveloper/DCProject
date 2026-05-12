@@ -7,7 +7,7 @@ namespace DCService.Domain.Interfaces
     /// <summary>
     /// Transaction managment can be add more transaction function
     /// </summary>
-    public interface IUnitOfWork
+    public interface IUnitOfWork: IDisposable
     {
         // Transaction Management
         Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

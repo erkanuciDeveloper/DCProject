@@ -7,6 +7,9 @@ using System.Threading.Tasks;
 
 namespace DCService.Application.Features.Users.Commands.UpdateUser
 {
+    /// <summary>
+    /// Update user command handler
+    /// </summary>
     public class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand, Unit>
     {
         private readonly IUserRepository _userRepository;
@@ -17,7 +20,13 @@ namespace DCService.Application.Features.Users.Commands.UpdateUser
             _userRepository = userRepository;
             _unitOfWork = unitOfWork;
         }
-
+        /// <summary>
+        /// Update user command handler
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="cancellationToken"></param>
+        /// <returns></returns>
+        /// <exception cref="KeyNotFoundException"></exception>
         public async Task<Unit> Handle(UpdateUserCommand request, CancellationToken cancellationToken)
         {
             var user = await _userRepository.GetByIdAysnc(request.Id, cancellationToken);

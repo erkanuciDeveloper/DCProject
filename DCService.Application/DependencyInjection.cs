@@ -7,8 +7,9 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace DCService.Application;
 
+
 /// <summary>
-/// Uygulama katmanı: MediatR, FluentValidation, pipeline davranışları.
+/// App layer dependency injection extension. Registers MediatR, FluentValidation and pipeline behaviors.
 /// </summary>
 public static class DependencyInjection
 {

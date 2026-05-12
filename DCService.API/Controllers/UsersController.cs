@@ -19,7 +19,26 @@ public class UsersController : ControllerBase
         _mediator = mediator;
     }
 
-    /// <summary>Kullanıcıyı id ile getirir.</summary>
+
+    /// <summary>
+    /// Get all users in the system. 
+    /// </summary>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    [HttpGet]
+    [ProducesResponseType(typeof(IReadOnlyList<UserDto>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<IReadOnlyList<UserDto>>> GetAll(CancellationToken cancellationToken)
+    {
+        var list = await _mediator.Send(new GetAllUsersQuery(), cancellationToken);
+        return Ok(list);
+    }
+
+    /// <summary>
+    /// Get a user by id
+    /// </summary>
+    /// <param name="id"></param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
     [HttpGet("{id:guid}")]
     [ProducesResponseType(typeof(UserDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -29,7 +48,12 @@ public class UsersController : ControllerBase
         return result is null ? NotFound() : Ok(result);
     }
 
-    /// <summary>Yeni kullanıcı oluşturur.</summary>
+    /// <summary>
+    /// create user in the system. Returns the id of the created user.
+    /// </summary>
+    /// <param name="command"></param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
     [HttpPost]
     [ProducesResponseType(typeof(Guid), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -39,7 +63,13 @@ public class UsersController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id }, id);
     }
 
-    /// <summary>Mevcut kullanıcıyı günceller.</summary>
+    /// <summary>
+    /// Update user information.
+    /// </summary>
+    /// <param name="id"></param>
+    /// <param name="command"></param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
     [HttpPut("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -59,7 +89,13 @@ public class UsersController : ControllerBase
         return NoContent();
     }
 
-    /// <summary>Kullanıcıyı siler.</summary>
+    
+    /// <summary>
+    /// Delete User
+    /// </summary>
+    /// <param name="id"></param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

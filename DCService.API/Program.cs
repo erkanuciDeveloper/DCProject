@@ -17,7 +17,16 @@ if (!app.Environment.IsEnvironment("Testing"))
     await using (var scope = app.Services.CreateAsyncScope())
     {
         var db = scope.ServiceProvider.GetRequiredService<DcServiceDbContext>();
-        await db.Database.MigrateAsync();
+
+        // For SQLite, ensure the database file is created and then apply migrations. For other providers, just apply migrations.
+        if (db.Database.ProviderName?.Contains("Sqlite", StringComparison.OrdinalIgnoreCase) == true)
+        {
+            var dataDir = Path.Combine(app.Environment.ContentRootPath, "Data");
+            Directory.CreateDirectory(dataDir);
+            await db.Database.EnsureCreatedAsync();
+        }
+        else
+            await db.Database.MigrateAsync();
 
         if (app.Environment.IsDevelopment())
         {

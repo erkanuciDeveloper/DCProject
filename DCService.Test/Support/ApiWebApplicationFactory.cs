@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 namespace DCService.Test.Support;
 
 /// <summary>
-/// Ortamı <c>Testing</c> yapar; API <c>Program</c> içinde InMemory veritabanı kullanır.
+/// Configures a WebApplicationFactory for integration testing of the API, setting the environment to "Testing" to use test-specific configurations and services.
 /// </summary>
 public sealed class ApiWebApplicationFactory : WebApplicationFactory<Program>
 {

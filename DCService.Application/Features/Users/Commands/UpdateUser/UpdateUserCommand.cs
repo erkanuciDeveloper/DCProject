@@ -5,6 +5,9 @@ using System.Text;
 
 namespace DCService.Application.Features.Users.Commands.UpdateUser
 {
+    /// <summary>
+    /// Update user command
+    /// </summary>
     public class UpdateUserCommand :IRequest<Unit>
     {
         public Guid Id {get ; set;}

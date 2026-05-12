@@ -19,7 +19,12 @@ namespace DCService.Application.Features.Users.Commands.CreateUser
             _userRepository = userRepository;
             _unitOfWork = unitOfWork;
         }
-
+        /// <summary>
+        /// Create user handler.
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="cancellationToken"></param>
+        /// <returns></returns>
         public async Task<Guid> Handle(CreateUserCommand request, CancellationToken cancellationToken)
         {
             var user = new User

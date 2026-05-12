@@ -1,0 +1,51 @@
+# Usage (repo root): docker compose up --build
+#
+# The API in Docker is HTTP only (no TLS). Do not use https://localhost:7272 here.
+#
+# Swagger (HTTP):
+#   http://localhost:5080/swagger/index.html
+#   http://localhost:7272/swagger/index.html
+#
+# Local dotnet run (Docker stopped): https://localhost:7272 (see launchSettings.json)
+#
+# SQL Server from host: localhost,14333  (sa / see MSSQL_SA_PASSWORD in this file)
+
+name: dcservice
+
+services:
+  sql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: dcservice-sql
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "DockerPass1"
+    ports:
+      - "14333:1433"
+    volumes:
+      - dcservice-sqldata:/var/opt/mssql
+    healthcheck:
+      test: /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P DockerPass1 -Q "SELECT 1" || exit 1
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 40s
+
+  api:
+    build:
+      context: .
+      dockerfile: DCService.API/Dockerfile
+    container_name: dcservice-api
+    ports:
+      - "5080:8080"
+      - "7272:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      Database__Provider: SqlServer
+      ConnectionStrings__DefaultConnection: "Server=sql;Database=DcServiceDb;User Id=sa;Password=DockerPass1;TrustServerCertificate=True;MultipleActiveResultSets=true"
+    depends_on:
+      sql:
+        condition: service_healthy
+
+volumes:
+  dcservice-sqldata:

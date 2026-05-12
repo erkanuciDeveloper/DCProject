@@ -5,6 +5,9 @@ using System.Text;
 
 namespace DCService.Application.Features.Users.Commands.CreateUser
 {
+    /// <summary>
+    /// Create user command validator.
+    /// </summary>
     public class CreateUserCommandValidator : AbstractValidator<CreateUserCommand>
     {
         public CreateUserCommandValidator() 

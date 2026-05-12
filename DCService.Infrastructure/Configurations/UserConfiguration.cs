@@ -33,8 +33,7 @@ namespace DCService.Infrastructure.Configurations
                 .HasMaxLength(50);
 
             builder.Property(e => e.CreatedAt)
-                .IsRequired()
-                .HasDefaultValueSql("GETDATE()");
+                .IsRequired();
 
 
             // Indexing

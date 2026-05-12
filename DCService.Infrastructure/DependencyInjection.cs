@@ -10,7 +10,7 @@ using Microsoft.Extensions.Hosting;
 namespace DCService.Infrastructure;
 
 /// <summary>
-/// Altyapı katmanı: EF Core, repository implementasyonları, seed.
+/// app dependency injection for infrastructure layer
 /// </summary>
 public static class DependencyInjection
 {
@@ -26,12 +26,36 @@ public static class DependencyInjection
         }
         else
         {
-            var connectionString = configuration.GetConnectionString("DefaultConnection")
-                ?? throw new InvalidOperationException(
-                    "Connection string 'DefaultConnection' is not configured.");
+            var provider = (configuration["Database:Provider"] ?? "Auto").Trim();
 
-            services.AddDbContext<DcServiceDbContext>(options =>
-                options.UseSqlServer(connectionString));
+            var useSqlite = string.Equals(provider, "Sqlite", StringComparison.OrdinalIgnoreCase)
+                || (string.Equals(provider, "Auto", StringComparison.OrdinalIgnoreCase)
+                    && !OperatingSystem.IsWindows());
+
+            if (useSqlite)
+            {
+                var sqliteConnection = ResolveSqliteConnection(
+                    configuration.GetConnectionString("Sqlite"),
+                    environment.ContentRootPath);
+
+                services.AddDbContext<DcServiceDbContext>(options =>
+                    options.UseSqlite(sqliteConnection));
+            }
+            else if (string.Equals(provider, "SqlServer", StringComparison.OrdinalIgnoreCase)
+                     || string.Equals(provider, "Auto", StringComparison.OrdinalIgnoreCase))
+            {
+                var connectionString = configuration.GetConnectionString("DefaultConnection")
+                    ?? throw new InvalidOperationException(
+                        "Connection string 'DefaultConnection' is not configured.");
+
+                services.AddDbContext<DcServiceDbContext>(options =>
+                    options.UseSqlServer(connectionString));
+            }
+            else
+            {
+                throw new InvalidOperationException(
+                    $"Unknown Database:Provider '{provider}'. Use Auto, SqlServer, or Sqlite.");
+            }
         }
 
         services.AddScoped<IUserRepository, UserRepository>();
@@ -39,5 +63,22 @@ public static class DependencyInjection
         services.AddScoped<IDatabaseSeeder, DatabaseSeeder>();
 
         return services;
+    }
+
+    private static string ResolveSqliteConnection(string? configured, string contentRoot)
+    {
+        if (string.IsNullOrWhiteSpace(configured))
+            return $"Data Source={Path.Combine(contentRoot, "Data", "dcservice.db")}";
+
+        var trimmed = configured.Trim();
+        if (!trimmed.StartsWith("Data Source=", StringComparison.OrdinalIgnoreCase))
+            return configured;
+
+        var pathPart = trimmed["Data Source=".Length..].Trim();
+        if (Path.IsPathRooted(pathPart))
+            return $"Data Source={pathPart}";
+
+        var absolute = Path.GetFullPath(Path.Combine(contentRoot, pathPart.Replace('/', Path.DirectorySeparatorChar)));
+        return $"Data Source={absolute}";
     }
 }
