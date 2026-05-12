@@ -10,12 +10,21 @@ using System.Threading.Tasks;
 
 namespace DCService.Infrastructure.Repositories
 {
+    /// <summary>
+    /// User repository for managing user data and operations related to user entities
+    /// </summary>
     public class UserRepository : EfRepository<User>, IUserRepository
     {
         public UserRepository(DcServiceDbContext dbContext) : base(dbContext)
         {
         }
 
+        /// <summary>
+        /// GetByUseerNameAsync retrieves a list of users whose first name, last name, or email contains the specified name.
+        /// </summary>
+        /// <param name="name"></param>
+        /// <param name="cancellationToken"></param>
+        /// <returns></returns>
         public async Task<IReadOnlyList<User?>> GetByUserNameAsync(string name, CancellationToken cancellationToken = default)
         {
             if (string.IsNullOrWhiteSpace(name))
