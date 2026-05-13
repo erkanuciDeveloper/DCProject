@@ -1,3 +1,4 @@
+using DCService.Application.Abstractions;
 using DCService.Application.Features.Users.Queries;
 using DCService.Domain.Entities;
 using DCService.Domain.Interfaces;
@@ -26,7 +27,8 @@ public sealed class GetUserByIdQueryHandlerTests
         var repo = new Mock<IUserRepository>();
         repo.Setup(r => r.GetByIdAysnc(userId, It.IsAny<CancellationToken>())).ReturnsAsync(user);
 
-        var handler = new GetUserByIdQueryHandler(repo.Object);
+        var log = new Mock<ILoggingService>();
+        var handler = new GetUserByIdQueryHandler(repo.Object, log.Object);
         var result = await handler.Handle(new GetUserByIdQuery(userId), CancellationToken.None);
 
         Assert.NotNull(result);
@@ -43,7 +45,8 @@ public sealed class GetUserByIdQueryHandlerTests
         var repo = new Mock<IUserRepository>();
         repo.Setup(r => r.GetByIdAysnc(userId, It.IsAny<CancellationToken>())).ReturnsAsync((User?)null);
 
-        var handler = new GetUserByIdQueryHandler(repo.Object);
+        var log = new Mock<ILoggingService>();
+        var handler = new GetUserByIdQueryHandler(repo.Object, log.Object);
         var result = await handler.Handle(new GetUserByIdQuery(userId), CancellationToken.None);
 
         Assert.Null(result);

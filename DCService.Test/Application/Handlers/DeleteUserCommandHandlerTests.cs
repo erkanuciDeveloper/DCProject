@@ -1,3 +1,4 @@
+using DCService.Application.Abstractions;
 using DCService.Application.Features.Users.Commands.DeleteUser;
 using DCService.Domain.Entities;
 using DCService.Domain.Interfaces;
@@ -21,7 +22,8 @@ public sealed class DeleteUserCommandHandlerTests
         var uow = new Mock<IUnitOfWork>();
         uow.Setup(u => u.SaveEntitiesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
-        var handler = new DeleteUserCommandHandler(repo.Object, uow.Object);
+        var log = new Mock<ILoggingService>();
+        var handler = new DeleteUserCommandHandler(repo.Object, uow.Object, log.Object);
 
         await handler.Handle(new DeleteUserCommand(userId), CancellationToken.None);
 
@@ -37,7 +39,8 @@ public sealed class DeleteUserCommandHandlerTests
         repo.Setup(r => r.GetByIdAysnc(userId, It.IsAny<CancellationToken>())).ReturnsAsync((User?)null);
 
         var uow = new Mock<IUnitOfWork>();
-        var handler = new DeleteUserCommandHandler(repo.Object, uow.Object);
+        var log = new Mock<ILoggingService>();
+        var handler = new DeleteUserCommandHandler(repo.Object, uow.Object, log.Object);
 
         await Assert.ThrowsAsync<KeyNotFoundException>(() =>
             handler.Handle(new DeleteUserCommand(userId), CancellationToken.None));

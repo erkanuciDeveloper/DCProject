@@ -1,6 +1,7 @@
 using DCService.Application.Abstractions;
 using DCService.Domain.Interfaces;
 using DCService.Infrastructure.Data;
+using DCService.Infrastructure.Logging;
 using DCService.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -61,6 +62,7 @@ public static class DependencyInjection
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<DcServiceDbContext>());
         services.AddScoped<IDatabaseSeeder, DatabaseSeeder>();
+        services.AddScoped<ILoggingService, LoggingService>();
 
         return services;
     }

@@ -1,4 +1,5 @@
 using DCService.API;
+using DCService.API.Middleware;
 using DCService.Application;
 using DCService.Application.Abstractions;
 using DCService.Infrastructure;
@@ -7,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddPresentation();
+builder.Services.AddExceptionHandlers();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration, builder.Environment);
 
@@ -18,7 +20,8 @@ if (!app.Environment.IsEnvironment("Testing"))
     {
         var db = scope.ServiceProvider.GetRequiredService<DcServiceDbContext>();
 
-        // For SQLite, ensure the database file is created and then apply migrations. For other providers, just apply migrations.
+        // SQLite: create database + tables from the EF model (no migration apply — history is SQL Server–oriented).
+        // SQL Server: apply EF migrations.
         if (db.Database.ProviderName?.Contains("Sqlite", StringComparison.OrdinalIgnoreCase) == true)
         {
             var dataDir = Path.Combine(app.Environment.ContentRootPath, "Data");
@@ -26,7 +29,9 @@ if (!app.Environment.IsEnvironment("Testing"))
             await db.Database.EnsureCreatedAsync();
         }
         else
+        {
             await db.Database.MigrateAsync();
+        }
 
         if (app.Environment.IsDevelopment())
         {
@@ -35,6 +40,9 @@ if (!app.Environment.IsEnvironment("Testing"))
         }
     }
 }
+
+// Runs registered IExceptionHandler implementations (must be registered before Build() above).
+app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {

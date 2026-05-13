@@ -1,3 +1,4 @@
+using DCService.Application.Abstractions;
 using DCService.Application.Features.Users.DTOs;
 using DCService.Domain.Entities;
 using DCService.Domain.Interfaces;
@@ -8,15 +9,19 @@ namespace DCService.Application.Features.Users.Queries;
 public sealed class GetAllUsersQueryHandler : IRequestHandler<GetAllUsersQuery, IReadOnlyList<UserDto>>
 {
     private readonly IUserRepository _userRepository;
+    private readonly ILoggingService _logging;
 
-    public GetAllUsersQueryHandler(IUserRepository userRepository)
+    public GetAllUsersQueryHandler(IUserRepository userRepository, ILoggingService logging)
     {
         _userRepository = userRepository;
+        _logging = logging;
     }
 
     public async Task<IReadOnlyList<UserDto>> Handle(GetAllUsersQuery request, CancellationToken cancellationToken)
     {
+        _logging.LogTrace("GetAllUsers: loading full user list");
         var users = await _userRepository.GetAllAsycn(cancellationToken);
+        _logging.LogTrace("GetAllUsers: loaded {Count} row(s), projecting to DTOs", users.Count);
         return users.Select(MapToDto).ToList();
     }
 

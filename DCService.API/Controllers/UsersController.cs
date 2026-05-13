@@ -77,15 +77,7 @@ public class UsersController : ControllerBase
     public async Task<IActionResult> Update(Guid id, [FromBody] UpdateUserCommand command, CancellationToken cancellationToken)
     {
         command.Id = id;
-        try
-        {
-            await _mediator.Send(command, cancellationToken);
-        }
-        catch (KeyNotFoundException)
-        {
-            return NotFound();
-        }
-
+        await _mediator.Send(command, cancellationToken);
         return NoContent();
     }
 
@@ -101,15 +93,7 @@ public class UsersController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
-        try
-        {
-            await _mediator.Send(new DeleteUserCommand(id), cancellationToken);
-        }
-        catch (KeyNotFoundException)
-        {
-            return NotFound();
-        }
-
+        await _mediator.Send(new DeleteUserCommand(id), cancellationToken);
         return NoContent();
     }
 }

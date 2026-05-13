@@ -1,9 +1,9 @@
-﻿using DCService.Domain.Entities;
+﻿using DCService.Application.Abstractions;
+using DCService.Domain.Entities;
 using DCService.Domain.Interfaces;
 using MediatR;
 using System;
 using System.Security.Cryptography;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -13,37 +13,66 @@ namespace DCService.Application.Features.Users.Commands.CreateUser
     {
         private readonly IUserRepository _userRepository;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly ILoggingService _logging;
 
-        public CreateUserCommandHandler(IUserRepository userRepository, IUnitOfWork unitOfWork)
+        public CreateUserCommandHandler(
+            IUserRepository userRepository,
+            IUnitOfWork unitOfWork,
+            ILoggingService logging)
         {
             _userRepository = userRepository;
             _unitOfWork = unitOfWork;
+            _logging = logging;
         }
-        /// <summary>
-        /// Create user handler.
-        /// </summary>
-        /// <param name="request"></param>
-        /// <param name="cancellationToken"></param>
-        /// <returns></returns>
+
         public async Task<Guid> Handle(CreateUserCommand request, CancellationToken cancellationToken)
         {
-            var user = new User
+            _logging.LogTrace("CreateUser: entering handler for email {Email}", request.UserEmail);
+            _logging.LogDebug("CreateUser started for email {Email}", request.UserEmail);
+
+            try
             {
-                Id = Guid.NewGuid(),
-                FirtName = request.UserName,
-                LastName = request.UserSurname,
-                Email = request.UserEmail,
-                PasswordHash = HashPassword(request.UserPassword),
-                CreatedAt = DateTime.UtcNow
-            };
+                string passwordHash;
+                try
+                {
+                    _logging.LogTrace("CreateUser: computing password hash for email {Email}", request.UserEmail);
+                    passwordHash = HashPassword(request.UserPassword);
+                }
+                catch (ArgumentException ex)
+                {
+                    _logging.LogWarning(ex, "Password hashing rejected input for email {Email}", request.UserEmail);
+                    throw;
+                }
 
-            await _userRepository.AddAsync(user, cancellationToken);
-            await _unitOfWork.SaveEntitiesAsync(cancellationToken);
+                var user = new User
+                {
+                    Id = Guid.NewGuid(),
+                    FirtName = request.UserName,
+                    LastName = request.UserSurname,
+                    Email = request.UserEmail,
+                    PasswordHash = passwordHash,
+                    CreatedAt = DateTime.UtcNow
+                };
 
-            return user.Id;
+                _logging.LogTrace("CreateUser: adding entity to context, new id {UserId}", user.Id);
+                await _userRepository.AddAsync(user, cancellationToken);
+                _logging.LogTrace("CreateUser: saving changes for user id {UserId}", user.Id);
+                await _unitOfWork.SaveEntitiesAsync(cancellationToken);
+
+                _logging.LogInformation("User created with id {UserId}, email {Email}", user.Id, request.UserEmail);
+                return user.Id;
+            }
+            catch (ArgumentException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _logging.LogError(ex, "Unexpected failure while creating user for email {Email}", request.UserEmail);
+                throw;
+            }
         }
 
-        // Simple PBKDF2 password hashing. Stored format: {iterations}.{saltBase64}.{hashBase64}
         private static string HashPassword(string password, int iterations = 100_000)
         {
             if (string.IsNullOrEmpty(password))
